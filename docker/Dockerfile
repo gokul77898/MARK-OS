@@ -21,25 +21,12 @@ RUN set -ex;                                                                   \
         git                                                                    \
         cmake                                                                  \
         gperf                                                                  \
-        libhtml-parser-perl                                                    \
-        ;                                                                      \
-    apt-key adv --keyserver keyserver.ubuntu.com --recv-keys AA12E97F0881517F; \
-    echo "deb https://static.redox-os.org/toolchain/apt/ /" >>                 \
-        /etc/apt/sources.list.d/redox.list;                                    \
-    apt-get update -o Dir::Etc::sourcelist="redox.list";                       \
-    apt-get install -q -y --no-install-recommends                              \
-        x86-64-unknown-redox-newlib                                            \
-        x86-64-unknown-redox-binutils                                          \
-        x86-64-unknown-redox-gcc                                               \
-        ;                                                                      \
-    cargo install cargo-config;                                                \
-    cargo install just@1.16.0;                                                 \
-    apt-get autoremove -q -y;                                                  \
-    apt-get clean -q -y;                                                       \
-    rm -rf /var/lib/apt/lists/*
+        libhtml-parser-perl                                                    
+RUN mkdir -p /opt/redox-toolchain && \
+    curl -L https://static.redox-os.org/toolchain/x86_64-unknown-redox/gcc-install.tar.gz | tar -xz -C /opt/redox-toolchain && \
+    echo 'export PATH=/opt/redox-toolchain/x86_64-unknown-redox-gcc/bin:$PATH' >> /etc/profile
 
-COPY entrypoint.sh /usr/local/bin/
-COPY .bash_aliases /etc/skel/
+COPY docker/entrypoint.sh /usr/local/bin/
 
 ENTRYPOINT ["bash", "/usr/local/bin/entrypoint.sh"]
 CMD ["/bin/bash"]
